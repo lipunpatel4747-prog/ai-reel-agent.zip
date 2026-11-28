@@ -45,6 +45,7 @@ class MainActivity : Activity() {
         field(root, "ig_token", "Instagram access token", "", true)
         field(root, "text_model", "Text model", "gemini-2.5-flash", false)
         field(root, "video_model", "Veo model", "veo-3.1-fast-generate-preview", false)
+        field(root, "niche", "Niche (e.g. AI tools, motivation)", "AI tools aur productivity", false)
         root.addView(Button(this).apply {
             text = "Save settings"
             setOnClickListener {
@@ -52,7 +53,7 @@ class MainActivity : Activity() {
                 Toast.makeText(context, "Saved", Toast.LENGTH_SHORT).show()
             }
         })
-        topic = EditText(this).apply { hint = "Reel topic (e.g. 3 AI tools jo har student ko chahiye)" }
+        topic = EditText(this).apply { hint = "Topic (khali chhodo, AI khud chunega)" }
         root.addView(topic)
         genBtn = Button(this).apply { text = "Make video"; setOnClickListener { generate() } }
         root.addView(genBtn)
@@ -98,13 +99,14 @@ class MainActivity : Activity() {
 
     private fun generate() {
         val key = v("gemini_key")
-        if (key.isEmpty() || topic.text.isBlank()) { say("Gemini key aur topic daalo"); return }
+        if (key.isEmpty()) { say("Gemini key daalo"); return }
         runOnUiThread { genBtn.isEnabled = false; uploadBtn.isEnabled = false }
         thread {
             try {
                 val jh = mapOf("x-goog-api-key" to key, "Content-Type" to "application/json")
                 say("1/3 Script ban rahi hai...")
-                val ask = "Make one 8-second vertical Instagram Reel about: ${topic.text}. " +
+                val sub = if (topic.text.isBlank()) "a fresh, viral-worthy topic that you pick yourself (niche: ${v("niche")})" else topic.text.toString()
+                val ask = "Make one 8-second vertical Instagram Reel about: $sub. " +
                     "Return JSON with keys video_prompt (detailed English Veo prompt with visuals, camera, and one short spoken Hinglish line in quotes) " +
                     "and caption (Hinglish caption with 5 hashtags)."
                 val body = JSONObject()
