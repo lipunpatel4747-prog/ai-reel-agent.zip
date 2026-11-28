@@ -27,6 +27,7 @@ class MainActivity : Activity() {
     private lateinit var video: VideoView
     private lateinit var uploadBtn: Button
     private lateinit var genBtn: Button
+    private lateinit var autoSw: Switch
 
     private fun v(k: String) = fields[k]?.text.toString().trim()
     private fun say(s: String) = runOnUiThread { logView.text = s }
@@ -55,7 +56,13 @@ class MainActivity : Activity() {
         })
         topic = EditText(this).apply { hint = "Topic (khali chhodo, AI khud chunega)" }
         root.addView(topic)
-        genBtn = Button(this).apply { text = "Make video"; setOnClickListener { generate() } }
+        autoSw = Switch(this).apply {
+            text = "Auto-upload (bina approve ke seedha post)"
+            isChecked = prefs.getBoolean("auto", false)
+            setOnCheckedChangeListener { _, on -> prefs.edit().putBoolean("auto", on).apply() }
+        }
+        root.addView(autoSw)
+        genBtn = Button(this).apply { text = "Create video"; setOnClickListener { generate() } }
         root.addView(genBtn)
         logView = TextView(this).apply { text = "Status: ready"; setPadding(0, pad, 0, pad) }
         root.addView(logView)
@@ -154,6 +161,7 @@ class MainActivity : Activity() {
                     caption.setText(j.optString("caption"))
                     uploadBtn.isEnabled = true
                     logView.text = "Video ready. Preview dekho, phir Approve dabao."
+                    if (autoSw.isChecked) { logView.text = "Auto-upload shuru..."; upload() }
                 }
             } catch (e: Exception) {
                 say("Error: ${e.message}")
